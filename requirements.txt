@@ -1,0 +1,13 @@
+# Core Numerical and Image Processing
+numpy>=1.24.0
+opencv-python>=4.8.0
+pillow>=10.0.0
+matplotlib>=3.8.0
+scikit-image>=0.22.0
+
+# Quantum Computing and Simulation
+qiskit>=1.0.0
+qiskit-aer>=0.14.0
+
+# Interactive Web Application
+streamlit>=1.30.0
