@@ -88,6 +88,30 @@ def build_filter_mask(patch_size: int = 8,
     return mask
 
 
+def build_patch_filter_masks(
+    patches: np.ndarray, filter_type: str, cutoff: float, order: int = 2, *,
+    noise_std: float | None = None,
+) -> np.ndarray:
+    """Build an unshifted shared mask or adaptive masks for Gaussian noise.
+
+    Subtract noise variance from the measured patch variance to estimate
+    signal variance. Patches with larger signal fractions keep more detail.
+    """
+    patch_size = patches.shape[-1]
+    if noise_std is None:
+        return build_filter_mask(patch_size, filter_type, cutoff, order, centered=False)
+    if not np.isfinite(noise_std) or not 0 < noise_std <= 1:
+        raise ValueError("Noise standard deviation must be in (0, 1].")
+    noise_variance = noise_std**2
+    signal_variance = np.maximum(np.var(patches, axis=(-2, -1)) - noise_variance, 0)
+    signal_fraction = signal_variance / (signal_variance + noise_variance)
+    cutoffs = cutoff * (0.5 + 1.25 * signal_fraction)
+    return np.stack([
+        build_filter_mask(patch_size, filter_type, radius, order, centered=False)
+        for radius in cutoffs
+    ])
+
+
 def apply_frequency_filter_to_patch(qft_amplitudes: np.ndarray,
                                     mask: np.ndarray,
                                     centered_mask: bool = True,
@@ -140,7 +164,7 @@ def batch_apply_frequency_filter(qft_batch: np.ndarray,
     
     Args:
         qft_batch: Array of shape (num_patches, 64) of QFT amplitudes.
-        mask: (8x8) filter mask.
+        mask: A shared (8x8) mask or one (8x8) mask per patch.
         centered_mask: Flag indicating if mask is centered.
         patch_size: Patch dimension (default: 8).
         
@@ -150,13 +174,15 @@ def batch_apply_frequency_filter(qft_batch: np.ndarray,
             - residual_norms: (num_patches,) float array of attenuated norms.
     """
     num_patches = len(qft_batch)
+    if mask.shape not in ((patch_size, patch_size), (num_patches, patch_size, patch_size)):
+        raise ValueError("Expected one shared filter mask or one filter mask per patch.")
     filtered_batch = np.zeros_like(qft_batch, dtype=np.complex128)
     residual_norms = np.zeros(num_patches, dtype=np.float64)
     
     for i in range(num_patches):
         f_amps, r_norm = apply_frequency_filter_to_patch(
             qft_batch[i],
-            mask=mask,
+            mask=mask[i] if mask.ndim == 3 else mask,
             centered_mask=centered_mask,
             patch_size=patch_size
         )

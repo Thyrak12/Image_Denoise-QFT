@@ -232,6 +232,41 @@ def save_image(image: np.ndarray, filepath: str) -> None:
     cv2.imwrite(filepath, to_save)
 
 
+def denoise_median_3x3(image: np.ndarray) -> np.ndarray:
+    """Apply a 3×3 median filter to a grayscale image in [0, 1]."""
+    return cv2.medianBlur(np.asarray(image, dtype=np.float32), 3)
+
+
+def denoise_local_wiener(image: np.ndarray, noise_std: float) -> np.ndarray:
+    """Shrink pixel deviations from a 5×5 local mean using Gaussian noise variance."""
+    image = np.asarray(image, dtype=np.float64)
+    if not np.isfinite(noise_std) or not 0 < noise_std <= 1:
+        raise ValueError("Noise standard deviation must be in (0, 1].")
+    local_mean = cv2.blur(image, (5, 5))
+    local_variance = np.maximum(cv2.blur(image**2, (5, 5)) - local_mean**2, 0)
+    noise_variance = noise_std**2
+    gain = np.maximum(local_variance - noise_variance, 0) / np.maximum(local_variance, noise_variance)
+    return np.clip(local_mean + gain * (image - local_mean), 0, 1)
+
+
+def remove_isolated_specks(image: np.ndarray) -> tuple[np.ndarray, int]:
+    """Replace isolated near-black or near-white outliers in a [0, 1] image."""
+    local_median = denoise_median_3x3(image)
+    dark = image <= 0.05
+    bright = image >= 0.95
+    # Count the center as well. Allow at most one neighbor at the same extreme.
+    dark_count = cv2.boxFilter(dark.astype(np.uint8), -1, (3, 3),
+                               normalize=False, borderType=cv2.BORDER_CONSTANT)
+    bright_count = cv2.boxFilter(bright.astype(np.uint8), -1, (3, 3),
+                                 normalize=False, borderType=cv2.BORDER_CONSTANT)
+    replace = (
+        (dark & (dark_count <= 2) & (local_median - image >= 0.15))
+        | (bright & (bright_count <= 2) & (image - local_median >= 0.15))
+    )
+    cleaned = np.where(replace, local_median, image)
+    return cleaned, int(np.count_nonzero(replace))
+
+
 def prepare_image_pipeline(filepath: str,
                            target_size: Tuple[int, int] = (64, 64),
                            noise_type: str = "gaussian",

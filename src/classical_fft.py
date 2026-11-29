@@ -20,6 +20,17 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 
+from .filtering import build_patch_filter_masks
+from .patching import extract_patches, reconstruct_from_patches
+
+
+def denoise_patch_fft(image, filter_type, cutoff, *, stride=8, noise_std=None):
+    """Denoise with the same patch layout and masks as the QFT simulation."""
+    patches, grid = extract_patches(image, stride=stride)
+    masks = build_patch_filter_masks(patches, filter_type, cutoff, noise_std=noise_std)
+    spatial = np.fft.ifft2(np.fft.fft2(patches) * masks).real
+    return np.clip(reconstruct_from_patches(spatial, grid, stride=stride), 0, 1)
+
 
 def compute_fft2(image: np.ndarray) -> np.ndarray:
     """
