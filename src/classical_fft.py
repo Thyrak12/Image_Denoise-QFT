@@ -216,56 +216,6 @@ def compute_ifft2(f_filtered_shifted: np.ndarray) -> np.ndarray:
     return reconstructed_real
 
 
-def denoise_image_fft(image: np.ndarray,
-                      filter_type: str = "gaussian",
-                      cutoff: float = 16.0,
-                      order: int = 2) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """
-    Complete Classical 2D FFT Denoising Pipeline:
-    image -> FFT2 -> fftshift -> Filter Mask -> ifftshift -> IFFT2 -> real -> clip
-    
-    Args:
-        image: 2D grayscale image (float in [0.0, 1.0]).
-        filter_type: 'gaussian', 'butterworth', or 'ideal'.
-        cutoff: Cutoff frequency radius D_0.
-        order: Order for Butterworth filter.
-        
-    Returns:
-        Tuple:
-            - denoised_image (np.ndarray): Filtered spatial image clipped to [0.0, 1.0].
-            - original_spectrum_mag (np.ndarray): Log-magnitude of input image spectrum.
-            - filtered_spectrum_mag (np.ndarray): Log-magnitude of filtered spectrum.
-            - filter_mask (np.ndarray): The 2D frequency filter mask H(u, v).
-    """
-    # 1. Forward FFT and shift
-    f_transform = compute_fft2(image)
-    f_shift = shift_fft(f_transform)
-    orig_spectrum_mag = compute_magnitude_spectrum(f_shift)
-    
-    # 2. Generate filter mask
-    shape = image.shape
-    if filter_type.lower() == "gaussian":
-        mask = create_gaussian_lowpass_filter(shape, cutoff=cutoff)
-    elif filter_type.lower() == "butterworth":
-        mask = create_butterworth_lowpass_filter(shape, cutoff=cutoff, order=order)
-    elif filter_type.lower() == "ideal":
-        mask = create_ideal_lowpass_filter(shape, cutoff=cutoff)
-    else:
-        raise ValueError(f"Unknown filter type '{filter_type}'. Choose 'gaussian', 'butterworth', or 'ideal'.")
-        
-    # 3. Frequency domain filtering
-    f_shift_filtered = apply_filter(f_shift, mask)
-    filtered_spectrum_mag = compute_magnitude_spectrum(f_shift_filtered)
-    
-    # 4. Inverse FFT reconstruction
-    reconstructed = compute_ifft2(f_shift_filtered)
-    
-    # 5. Clip to valid image range [0.0, 1.0]
-    denoised_image = np.clip(reconstructed, 0.0, 1.0)
-    
-    return denoised_image, orig_spectrum_mag, filtered_spectrum_mag, mask
-
-
 def visualize_fft_pipeline(clean: np.ndarray,
                            noisy: np.ndarray,
                            denoised: np.ndarray,
@@ -295,7 +245,7 @@ def visualize_fft_pipeline(clean: np.ndarray,
     
     # Bottom Row: Frequency Domain
     im_spec = axes[1, 0].imshow(noisy_spectrum, cmap='magma')
-    axes[1, 0].set_title("Noisy Log-Magnitude Spectrum\nlog(1 + |F(u, v)|)", fontsize=12)
+    axes[1, 0].set_title("Noisy Patch Log-Magnitude Spectrum\nlog(1 + |F(u, v)|)", fontsize=12)
     axes[1, 0].axis('off')
     fig.colorbar(im_spec, ax=axes[1, 0], fraction=0.046, pad=0.04)
     
@@ -305,7 +255,7 @@ def visualize_fft_pipeline(clean: np.ndarray,
     fig.colorbar(im_mask, ax=axes[1, 1], fraction=0.046, pad=0.04)
     
     im_filt_spec = axes[1, 2].imshow(filtered_spectrum, cmap='magma')
-    axes[1, 2].set_title("Filtered Spectrum\nlog(1 + |G(u, v)|)", fontsize=12)
+    axes[1, 2].set_title("Filtered Patch Spectrum\nlog(1 + |G(u, v)|)", fontsize=12)
     axes[1, 2].axis('off')
     fig.colorbar(im_filt_spec, ax=axes[1, 2], fraction=0.046, pad=0.04)
     

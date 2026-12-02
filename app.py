@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageOps
 import streamlit as st
 
-from src.classical_fft import denoise_image_fft, denoise_patch_fft
+from src.classical_fft import denoise_patch_fft
 from src.evaluation import evaluate_all
 from src.preprocessing import (
     add_gaussian_noise,
@@ -91,19 +91,11 @@ def compare():
     frequency_input, replaced = remove_isolated_specks(noisy) if despeckle else (noisy, 0)
     suffix = " + speck removal" if despeckle else ""
     stride = 4 if overlap else 8
-    if adaptive:
-        methods = [
-            (f"FFT adaptive patches{suffix}", lambda: denoise_patch_fft(
-                frequency_input, filter_type, cutoff, stride=stride, noise_std=noise_std)),
-            (f"QFT adaptive patches{suffix}", lambda: denoise_image_qft(
-                frequency_input, filter_type, cutoff, stride=stride, noise_std=noise_std)),
-        ]
-    else:
-        methods = [
-            (f"FFT denoised{suffix}", lambda: denoise_image_fft(frequency_input, filter_type, cutoff * size / 8)[0]),
-            (f"QFT denoised (simulated){suffix}", lambda: denoise_image_qft(
-                frequency_input, filter_type, cutoff, stride=stride)),
-        ]
+    options = dict(stride=stride, noise_std=noise_std if adaptive else None)
+    methods = [
+        (f"FFT patches{suffix}", lambda: denoise_patch_fft(frequency_input, filter_type, cutoff, **options)),
+        (f"QFT patches (simulated){suffix}", lambda: denoise_image_qft(frequency_input, filter_type, cutoff, **options)),
+    ]
     if show_wiener:
         methods.append(("Wiener denoised", lambda: denoise_local_wiener(noisy, noise_std)))
     if show_median:
@@ -174,10 +166,7 @@ if changed:
     contrast = np.rint(difference * (255 / largest)).astype(np.uint8)
     details.image(contrast, width=256, caption="Absolute difference, contrast stretched. Black means equal.")
 else:
-    details.info("Both PNGs have the same pixel values. " + (
-        "Adaptive patch FFT and QFT use the same patches and masks." if adaptive
-        else "Smooth regions can survive both filters with little or no change."
-    ))
+    details.info("Both PNGs have the same pixel values. FFT and QFT use matched patches and masks.")
 
 details.subheader("Comparison")
 rows = []
@@ -197,9 +186,4 @@ details.table(rows)
 if despeckle:
     details.caption("FFT and QFT timings exclude the shared speck-removal pass.")
 patch_layout = "overlapping patches with weighted blending" if overlap else "non-overlapping tiles"
-if adaptive:
-    details.caption(f"FFT and QFT use the same adaptive masks on 8×8 {patch_layout}. "
-               "QFT uses local statevector simulation and classical masking.")
-else:
-    details.caption(f"FFT filters the full image. QFT uses 8×8 {patch_layout} "
-               "with local statevector simulation and classical masking.")
+details.caption(f"FFT and simulated QFT use the same masks on 8×8 {patch_layout}.")

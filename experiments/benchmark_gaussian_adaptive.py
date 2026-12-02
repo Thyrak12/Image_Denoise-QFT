@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from experiments.benchmark_denoising import NOISE_LEVELS, ROOT, write_csv
-from src.classical_fft import denoise_image_fft, denoise_patch_fft
+from src.classical_fft import denoise_patch_fft
 from src.evaluation import evaluate_all
 from src.preprocessing import denoise_local_wiener, prepare_image_pipeline
 from src.quantum_denoising import denoise_image_qft
@@ -23,7 +23,6 @@ def run_benchmark():
                 noise_std = level / 255
                 methods = {
                     "Noisy": lambda: noisy,
-                    "Whole-image FFT": lambda: denoise_image_fft(noisy, "gaussian", 20)[0],
                     "Fixed patch FFT": lambda: denoise_patch_fft(noisy, "gaussian", 2.5),
                     "Fixed patch QFT": lambda: denoise_image_qft(noisy, "gaussian", 2.5),
                     "Adaptive patch FFT": lambda: denoise_patch_fft(noisy, "gaussian", 2.5, noise_std=noise_std),
@@ -54,7 +53,7 @@ def run_benchmark():
 
 
 def save_crop_comparison(images, path):
-    labels = ("Clean reference", "Noisy", "Whole-image FFT",
+    labels = ("Clean reference", "Noisy", "Fixed patch FFT",
               "Fixed patch QFT", "Adaptive patch QFT", "Local Wiener")
     fig, axes = plt.subplots(2, 3, figsize=(9, 6), layout="constrained")
     for ax, label in zip(axes.flat, labels):

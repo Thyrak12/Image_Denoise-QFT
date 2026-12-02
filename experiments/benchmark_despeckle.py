@@ -3,7 +3,7 @@
 from statistics import mean
 
 from experiments.benchmark_denoising import NOISE_LEVELS, ROOT, write_csv
-from src.classical_fft import denoise_image_fft
+from src.classical_fft import denoise_patch_fft
 from src.evaluation import evaluate_all
 from src.preprocessing import denoise_median_3x3, prepare_image_pipeline, remove_isolated_specks
 from src.quantum_denoising import denoise_image_qft
@@ -23,9 +23,9 @@ def run_benchmark():
                     "Noisy": noisy,
                     "3x3 median": denoise_median_3x3(noisy),
                     "Speck removal alone": cleaned,
-                    "FFT": denoise_image_fft(noisy, "gaussian", 20)[0],
+                    "FFT": denoise_patch_fft(noisy, "gaussian", 2.5),
                     "QFT": denoise_image_qft(noisy, "gaussian", 2.5),
-                    "Speck removal + FFT": denoise_image_fft(cleaned, "gaussian", 20)[0],
+                    "Speck removal + FFT": denoise_patch_fft(cleaned, "gaussian", 2.5),
                     "Speck removal + QFT": denoise_image_qft(cleaned, "gaussian", 2.5),
                 }
                 for method, result in methods.items():

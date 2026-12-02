@@ -29,7 +29,7 @@ from src.classical_fft import (
     create_butterworth_lowpass_filter,
     apply_filter,
     compute_ifft2,
-    denoise_image_fft,
+    denoise_patch_fft,
     visualize_fft_pipeline
 )
 from src.evaluation import evaluate_all
@@ -42,7 +42,7 @@ def run_tests():
     
     # 1. Test FFT -> IFFT roundtrip identity
     print("[1/5] Testing 2D FFT / IFFT roundtrip identity...")
-    sample_img = np.random.default_rng(42).uniform(0, 1, (64, 64))
+    sample_img = np.random.default_rng(42).uniform(0, 1, (8, 8))
     f_shift = shift_fft(compute_fft2(sample_img))
     reconstructed = compute_ifft2(f_shift)
     max_diff = np.max(np.abs(sample_img - reconstructed))
@@ -51,10 +51,10 @@ def run_tests():
     
     # 2. Test filter mask properties
     print("[2/5] Testing filter masks (Ideal, Gaussian, Butterworth)...")
-    shape = (64, 64)
-    ilpf = create_ideal_lowpass_filter(shape, cutoff=16)
-    glpf = create_gaussian_lowpass_filter(shape, cutoff=16)
-    blpf = create_butterworth_lowpass_filter(shape, cutoff=16, order=2)
+    shape = (8, 8)
+    ilpf = create_ideal_lowpass_filter(shape, cutoff=2)
+    glpf = create_gaussian_lowpass_filter(shape, cutoff=2)
+    blpf = create_butterworth_lowpass_filter(shape, cutoff=2, order=2)
     
     # Check center value is 1.0 (DC component pass)
     cr, cc = shape[0] // 2, shape[1] // 2
@@ -72,12 +72,12 @@ def run_tests():
     print(f"  -> Noisy Image Metrics: PSNR={metrics_noisy['PSNR']:.2f} dB, SSIM={metrics_noisy['SSIM']:.4f}, MSE={metrics_noisy['MSE']:.5f}")
     
     # 4. Run Classical FFT Denoising
-    print("[4/5] Running Classical FFT Low-Pass Denoising (Gaussian, Cutoff=16)...")
-    denoised, noisy_spec, filt_spec, mask = denoise_image_fft(
-        noisy,
-        filter_type="gaussian",
-        cutoff=16.0
-    )
+    print("[4/5] Running Classical FFT Low-Pass Denoising (Gaussian, Cutoff=2.5)...")
+    denoised = denoise_patch_fft(noisy, "gaussian", 2.5)
+    spectrum = shift_fft(compute_fft2(noisy[32:40, 48:56]))
+    mask = create_gaussian_lowpass_filter((8, 8), cutoff=2.5)
+    noisy_spec = compute_magnitude_spectrum(spectrum)
+    filt_spec = compute_magnitude_spectrum(spectrum * mask)
     
     metrics_denoised = evaluate_all(clean, denoised)
     print(f"  -> Denoised Metrics   : PSNR={metrics_denoised['PSNR']:.2f} dB, SSIM={metrics_denoised['SSIM']:.4f}, MSE={metrics_denoised['MSE']:.5f}")

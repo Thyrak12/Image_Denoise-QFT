@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840" role="img" aria-labelledby="title description">
+  <title id="title">Quantum Image Denoising — Project Architecture</title>
+  <desc id="description">Preprocessed images feed simulated QFT and two classical FFT baselines. The outputs are compared in Streamlit, with quality scores when a clean reference is available.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L9 5L0 10Z" fill="#526681"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="840" fill="#fff"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#132640">
+    <text x="600" y="56" font-size="36" font-weight="700">Quantum Image Denoising</text>
+    <text x="600" y="85" font-size="19" fill="#526681">Project architecture</text>
+    <g fill="none" stroke="#526681" stroke-width="2.5" marker-end="url(#arrow)">
+      <path d="M600 170V197"/>
+      <path d="M600 286V312H220V348"/>
+      <path d="M600 286V348"/>
+      <path d="M220 660V691H600V720"/>
+      <path d="M600 660V720"/>
+    </g>
+    <g stroke="#aabbce" fill="#f1f5fa">
+      <rect x="340" y="112" width="520" height="58" rx="12"/>
+      <rect x="340" y="198" width="520" height="88" rx="12"/>
+    </g>
+    <text x="600" y="149" font-size="22" font-weight="700">Image upload or test image</text>
+    <text x="600" y="231" font-size="22" font-weight="700">Prepare the input</text>
+    <text x="600" y="260" font-size="18">Grayscale, resize, normalize, and optionally add test noise</text>
+    <rect x="42" y="350" width="356" height="310" rx="15" fill="#edf3ff" stroke="#819bd3"/>
+    <rect x="422" y="350" width="356" height="310" rx="15" fill="#ecf8f4" stroke="#75aa9a"/>
+    <g font-size="23" font-weight="700">
+      <text x="220" y="392">Simulated QFT</text>
+      <text x="600" y="392">Patch FFT</text>
+    </g>
+    <g font-size="18" fill="#526681">
+      <text x="220" y="421">Qiskit Statevector</text>
+      <text x="600" y="421">Matched classical baseline</text>
+    </g>
+    <g font-size="19">
+      <text x="220" y="471">Split into 8 × 8 patches</text>
+      <text x="220" y="508">Encode each patch on six qubits</text>
+      <text x="220" y="545">Apply 2D QFT and mask</text>
+      <text x="220" y="582">Apply inverse QFT</text>
+      <text x="220" y="619">Restore brightness and reassemble</text>
+      <text x="600" y="471">Split into the same 8 × 8 patches</text>
+      <text x="600" y="508">Apply 2D FFT and the same mask</text>
+      <text x="600" y="545">Apply inverse FFT</text>
+      <text x="600" y="582">Reassemble the patches</text>
+    </g>
+    <rect x="260" y="722" width="680" height="86" rx="12" fill="#132640"/>
+    <text x="600" y="756" fill="#fff" font-size="23" font-weight="700">Compare results in Streamlit</text>
+    <text x="600" y="784" fill="#eff5ff" font-size="18">Denoised images, runtime, and PSNR / SSIM if a clean reference exists</text>
+  </g>
+</svg>

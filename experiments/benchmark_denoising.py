@@ -1,4 +1,4 @@
-"""Milestone 7: reproducible whole-image FFT and patch QFT benchmark."""
+"""Milestone 7: reproducible matched patch FFT and QFT benchmark."""
 
 import csv
 from pathlib import Path
@@ -6,7 +6,7 @@ from time import perf_counter
 
 import numpy as np
 
-from src.classical_fft import denoise_image_fft, denoise_patch_fft
+from src.classical_fft import denoise_patch_fft
 from src.evaluation import evaluate_all
 from src.preprocessing import prepare_image_pipeline
 from src.quantum_denoising import denoise_image_qft
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NOISE_LEVELS = {"gaussian": (15, 25), "salt_and_pepper": (0.03, 0.08)}
 FILTERS = ("ideal", "gaussian", "butterworth")
 PATCH_CUTOFFS = (1.5, 2.5, 3.5)
-METHODS = ("FFT", "Patch FFT", "QFT")
+METHODS = ("Patch FFT", "QFT")
 
 
 def run_benchmark():
@@ -38,14 +38,10 @@ def run_benchmark():
                     ))
                     for filter_type in FILTERS:
                         for patch_cutoff in PATCH_CUTOFFS:
-                            # Match cutoff in cycles per pixel across transform sizes.
-                            fft_cutoff = patch_cutoff * noisy.shape[0] / 8
                             for method in METHODS:
-                                cutoff = fft_cutoff if method == "FFT" else patch_cutoff
+                                cutoff = patch_cutoff
                                 start = perf_counter()
-                                if method == "FFT":
-                                    result = denoise_image_fft(noisy, filter_type, cutoff)[0]
-                                elif method == "Patch FFT":
+                                if method == "Patch FFT":
                                     result = denoise_patch_fft(noisy, filter_type, cutoff)
                                 else:
                                     result = denoise_image_qft(noisy, filter_type, cutoff)
