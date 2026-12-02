@@ -1,6 +1,6 @@
 # Core Numerical and Image Processing
 numpy>=1.24.0
-opencv-python>=4.8.0
+opencv-python-headless>=4.8.0
 pillow>=10.0.0
 matplotlib>=3.8.0
 scikit-image>=0.22.0
