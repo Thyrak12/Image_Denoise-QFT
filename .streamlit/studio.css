@@ -1,0 +1,190 @@
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 82rem;
+    padding-top: 3.5rem;
+    padding-bottom: 3rem;
+}
+
+.studio-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 12rem;
+    overflow: hidden;
+    margin-bottom: 0.55rem;
+    padding: clamp(1.65rem, 4vw, 3.25rem);
+    border-radius: 1.25rem;
+    background: linear-gradient(112deg, #102d34 12%, #164148 70%, #0d5d53 100%);
+    box-shadow: 0 5px 16px #102d3419;
+}
+
+.studio-intro {
+    position: relative;
+    z-index: 1;
+    max-width: 34rem;
+}
+
+.studio-hero .studio-intro h1 {
+    margin: 0 0 0.6rem;
+    padding: 0;
+    color: #f6fffd;
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-weight: 750;
+    letter-spacing: -0.048em;
+    line-height: 1.05;
+}
+
+.studio-hero .studio-intro p {
+    max-width: 32rem;
+    margin: 0;
+    color: #d1e9e4;
+    font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+    line-height: 1.5;
+}
+
+.studio-illustration {
+    position: absolute;
+    inset: 0 0 0 50%;
+    overflow: hidden;
+    pointer-events: none;
+    background-image: radial-gradient(#91e6d66b 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: linear-gradient(90deg, transparent, #000 46%);
+    opacity: 0.8;
+}
+
+.studio-illustration::before,
+.studio-illustration::after {
+    position: absolute;
+    width: clamp(13rem, 35vw, 29rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    content: "";
+}
+
+.studio-illustration::before {
+    top: -72%;
+    right: -2%;
+    background: repeating-radial-gradient(circle, transparent 0 12px, #95edda66 13px 14px);
+    transform: scaleX(1.25) rotate(-15deg);
+}
+
+.studio-illustration::after {
+    right: 17%;
+    bottom: -118%;
+    background: repeating-radial-gradient(circle, transparent 0 12px, #95edda40 13px 14px);
+}
+
+.st-key-controls[data-testid="stVerticalBlock"],
+.st-key-workspace[data-testid="stVerticalBlock"] {
+    padding: clamp(1rem, 2vw, 1.55rem);
+    border-radius: 1.1rem;
+    background: #fff;
+    box-shadow: 0 3px 12px #183f3a08;
+}
+
+.st-key-controls h2,
+.st-key-workspace h2 {
+    padding: 0 0 0.3rem;
+    font-size: 1.35rem;
+    letter-spacing: -0.025em;
+}
+
+.st-key-controls [data-testid="stWidgetLabel"] p {
+    font-weight: 600;
+}
+
+.st-key-controls [data-testid="stExpander"] details {
+    background: #f7faf9;
+}
+
+.st-key-controls [data-testid="stButton"] button {
+    min-height: 2.9rem;
+    font-weight: 650;
+}
+
+.workspace-heading {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.st-key-workspace .workspace-heading h2 {
+    margin: 0;
+    padding: 0;
+    line-height: 1.25;
+}
+
+.source-details {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: #4c6668;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.st-key-workspace [data-testid="stVerticalBlock"][class*="st-key-image-"] {
+    background: #f8fbfa;
+}
+
+.st-key-workspace [data-testid="stImage"] img {
+    border: 1px solid #dae6e3;
+    border-radius: 0.55rem;
+    image-rendering: pixelated;
+}
+
+.st-key-workspace [data-testid="stTabs"] [data-baseweb="tab"] {
+    min-height: 2.7rem;
+}
+
+.st-key-workspace .st-key-preview-note[data-testid="stVerticalBlock"] {
+    background: #f0f8f5;
+    border-color: #d9e9e3;
+}
+
+.st-key-workspace .st-key-preview-note [data-testid="stCaptionContainer"] p {
+    color: #355c56;
+}
+
+@media (max-width: 900px) {
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 3rem;
+        padding-inline: 1rem;
+    }
+
+    .studio-hero {
+        min-height: 10rem;
+    }
+
+    .studio-illustration {
+        inset-inline-start: 55%;
+        opacity: 0.35;
+    }
+
+    [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-controls) > [data-testid="stColumn"] {
+        flex: 1 1 100%;
+        min-width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .st-key-workspace [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-image-original-preview),
+    .st-key-workspace [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-image-input-result) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+    }
+
+    .st-key-workspace [data-testid="stColumn"]:has(.st-key-image-input-result) {
+        grid-column: 1 / -1;
+        width: min(100%, 15rem);
+        min-width: 0;
+    }
+
+    .st-key-workspace [data-testid="stVerticalBlock"][class*="st-key-image-"] {
+        padding: 0.6rem;
+    }
+}

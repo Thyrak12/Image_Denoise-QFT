@@ -6,8 +6,8 @@ matplotlib>=3.8.0
 scikit-image>=0.22.0
 
 # Quantum Computing and Simulation
-qiskit>=1.0.0
+qiskit==2.2.3
 qiskit-aer>=0.14.0
 
 # Interactive Web Application
-streamlit>=1.30.0
+streamlit>=1.68.0
