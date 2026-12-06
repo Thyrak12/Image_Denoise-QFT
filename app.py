@@ -15,8 +15,6 @@ from src.evaluation import evaluate_all
 from src.preprocessing import (
     add_gaussian_noise,
     add_salt_and_pepper_noise,
-    denoise_local_wiener,
-    denoise_median_3x3,
     denormalize_to_uint8,
     remove_isolated_specks,
     resize_image,
@@ -43,8 +41,6 @@ class Settings:
     adaptive: bool
     overlap: bool
     despeckle: bool
-    show_wiener: bool
-    show_median: bool
     noise_std: float | None
 
 
@@ -77,11 +73,8 @@ def read_settings(use_sample: bool) -> Settings:
             "Remove isolated specks first", value=noise == "Salt and pepper", key=f"despeckle_{noise}",
             help="Replace isolated bright and dark pixels before running FFT and QFT.",
         )
-        st.markdown("**Additional methods**")
-        show_wiener = st.checkbox("Local Wiener filter", value=noise == "Gaussian", key=f"wiener_{noise}")
-        show_median = st.checkbox("3 × 3 median filter", value=noise == "Salt and pepper", key=f"median_{noise}")
         noise_std = None
-        if adaptive or show_wiener:
+        if adaptive:
             noise_std = noise_level if noise == "Gaussian" else st.slider(
                 "Estimated Gaussian noise", 1, 80, 25, help="Standard deviation on a 0–255 scale.",
             ) / 255
@@ -92,7 +85,7 @@ def read_settings(use_sample: bool) -> Settings:
     return Settings(
         size=size, noise=noise, noise_level=noise_level, seed=seed, filter_type=filter_type,
         cutoff=cutoff, adaptive=adaptive, overlap=overlap, despeckle=despeckle,
-        show_wiener=show_wiener, show_median=show_median, noise_std=noise_std,
+        noise_std=noise_std,
     )
 
 
@@ -115,10 +108,6 @@ def denoise(noisy, settings):
             *filter_args, stride=stride, noise_std=noise_std,
         )),
     ]
-    if settings.show_wiener:
-        methods.append(("Local Wiener", "wiener", lambda: denoise_local_wiener(noisy, settings.noise_std)))
-    if settings.show_median:
-        methods.append(("3 × 3 median", "median", lambda: denoise_median_3x3(noisy)))
     results = []
     for label, key, method in methods:
         start = perf_counter()
@@ -209,15 +198,9 @@ def show_results(clean, noisy, settings, results, replaced):
         input_column, *method_columns = st.columns(3)
         with input_column:
             image_card("Denoising input", input_pixels, "input-result")
-        for column, (label, key, _, _), pixels in zip(method_columns, results[:2], rendered[:2]):
+        for column, (label, key, _, _), pixels in zip(method_columns, results, rendered):
             with column:
                 image_card(label, pixels, key, download=True)
-
-        if len(results) > 2:
-            with st.expander("Additional results"):
-                for column, (label, key, _, _), pixels in zip(st.columns(2), results[2:], rendered[2:]):
-                    with column:
-                        image_card(label, pixels, key, download=True)
 
         if has_noise:
             with st.expander("View original grayscale image"):
