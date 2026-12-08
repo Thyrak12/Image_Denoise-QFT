@@ -1,17 +1,12 @@
 """
-Module: encoding.py
-Milestone 3 — Quantum Image Amplitude Encoding
-Team 03 - Quantum Image Denoising Using QFT
+Quantum Image Amplitude Encoding
 
-This module provides functions to:
-1. Normalize a 64-element patch vector into valid quantum state amplitudes:
-   |psi> = sum_{i=0}^{63} a_i |i>  where  sum |a_i|^2 = 1
-2. Store the patch Euclidean norm N = ||v||_2 to enable exact spatial reconstruction.
+1. Normalize a 64-element patch vector into valid quantum state amplitudes
+2. Store the patch Euclidean norm L2.
 3. Handle edge cases (such as all-zero / pure black patches).
 4. Construct valid Qiskit Statevector objects and initialize QuantumCircuit objects.
 5. Validate quantum state validity, normalization, and phase constraints.
-6. Decode quantum state amplitudes back to spatial pixel values:
-   v_i = N * a_i
+6. Decode quantum state amplitudes back to spatial pixel values
 """
 
 from typing import Tuple, Optional, Union
@@ -21,41 +16,12 @@ from qiskit import QuantumCircuit
 
 
 def calculate_patch_norm(vector: np.ndarray) -> float:
-    """
-    Compute the Euclidean L2 norm of a vector:
-    ||v||_2 = sqrt(sum(v_i^2))
-    
-    Args:
-        vector: 1D array of pixel values.
-        
-    Returns:
-        float: L2 norm.
-    """
+    """ Compute the Euclidean L2 norm of a vector """
     return float(np.linalg.norm(vector))
 
 
-def normalize_patch_amplitudes(vector: np.ndarray,
-                               epsilon: float = 1e-12) -> Tuple[np.ndarray, float]:
-    """
-    Normalize a 64-element pixel intensity vector into valid quantum state amplitudes.
-    
-    Mathematical formula:
-    a_i = v_i / ||v||_2
-    
-    Edge-case handling for zero-norm (all black / zero) patches:
-    If ||v||_2 < epsilon, returns a default ground state amplitude vector
-    [1.0, 0, ..., 0] with norm = 0.0, so that decoding (0.0 * a_i) cleanly
-    reconstructs the exact zero patch without divide-by-zero errors.
-    
-    Args:
-        vector: 1D array of 64 pixel values.
-        epsilon: Threshold for detecting all-zero patches.
-        
-    Returns:
-        Tuple[np.ndarray, float]:
-            - amplitudes: 64-element 1D array satisfying sum(|a_i|^2) = 1.0.
-            - norm: The scalar norm ||v||_2 needed for classical reconstruction.
-    """
+def normalize_patch_amplitudes(vector: np.ndarray, epsilon: float = 1e-12) -> Tuple[np.ndarray, float]:
+    """ Normalize a 64-element pixel intensity vector into valid quantum state amplitudes. """
     norm = calculate_patch_norm(vector)
     
     if norm < epsilon:
@@ -68,19 +34,8 @@ def normalize_patch_amplitudes(vector: np.ndarray,
     return amplitudes, norm
 
 
-def decode_patch_amplitudes(amplitudes: Union[np.ndarray, Statevector],
-                            norm: float) -> np.ndarray:
-    """
-    Reconstruct spatial pixel values from quantum amplitudes and the stored norm:
-    v_i = norm * Re(a_i)
-    
-    Args:
-        amplitudes: 64-element array of quantum amplitudes (or Qiskit Statevector).
-        norm: The scalar L2 norm preserved from the encoding stage.
-        
-    Returns:
-        np.ndarray: 64-element reconstructed spatial vector.
-    """
+def decode_patch_amplitudes(amplitudes: Union[np.ndarray, Statevector], norm: float) -> np.ndarray:
+    """ Reconstruct spatial pixel values from quantum amplitudes and the stored norm """
     if isinstance(amplitudes, Statevector):
         amps = np.array(amplitudes.data)
     else:
@@ -92,18 +47,7 @@ def decode_patch_amplitudes(amplitudes: Union[np.ndarray, Statevector],
 
 
 def create_quantum_state(amplitudes: np.ndarray) -> Statevector:
-    """
-    Construct a verified Qiskit Statevector object from normalized amplitudes.
-    
-    Args:
-        amplitudes: 64-element complex or float array satisfying sum(|a_i|^2) = 1.
-        
-    Returns:
-        Statevector: Qiskit Statevector object for 6 qubits.
-        
-    Raises:
-        ValueError: If length is not 64 (2^6) or normalization is invalid.
-    """
+    """ Construct a verified Qiskit Statevector object from normalized amplitudes. """
     if len(amplitudes) != 64:
         raise ValueError(f"Expected 64 amplitudes for 6 qubits, got {len(amplitudes)}.")
         
@@ -116,33 +60,14 @@ def create_quantum_state(amplitudes: np.ndarray) -> Statevector:
 
 
 def create_encoding_circuit(amplitudes: np.ndarray, num_qubits: int = 6) -> QuantumCircuit:
-    """
-    Construct a Qiskit QuantumCircuit initialized with the given amplitudes.
-    
-    Args:
-        amplitudes: 64-element normalized amplitude vector.
-        num_qubits: Number of qubits (default: 6 for 2^6 = 64 pixels).
-        
-    Returns:
-        QuantumCircuit: Initialized 6-qubit quantum circuit.
-    """
+    """ Construct a Qiskit QuantumCircuit initialized with the given amplitudes. """
     qc = QuantumCircuit(num_qubits, name="AmpEncoding")
     qc.initialize(amplitudes, range(num_qubits))
     return qc
 
 
 def encode_image_patches(patches: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Batch encodes all patches of an image into normalized quantum amplitude vectors.
-    
-    Args:
-        patches: Array of shape (num_patches, 8, 8).
-        
-    Returns:
-        Tuple[np.ndarray, np.ndarray]:
-            - amplitudes_batch: Array of shape (num_patches, 64) with sum(|a_i|^2) = 1.
-            - norms_batch: Array of shape (num_patches,) storing each patch's L2 norm.
-    """
+    """ Batch encodes all patches of an image into normalized quantum amplitude vectors. """
     num_patches = len(patches)
     amplitudes_batch = np.zeros((num_patches, 64), dtype=np.complex128)
     norms_batch = np.zeros(num_patches, dtype=np.float64)
@@ -156,20 +81,8 @@ def encode_image_patches(patches: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     return amplitudes_batch, norms_batch
 
 
-def decode_image_patches(amplitudes_batch: np.ndarray,
-                         norms_batch: np.ndarray,
-                         patch_size: int = 8) -> np.ndarray:
-    """
-    Batch decodes quantum amplitude vectors back into an array of 2D patches.
-    
-    Args:
-        amplitudes_batch: Array of shape (num_patches, 64).
-        norms_batch: Array of shape (num_patches,).
-        patch_size: Square patch dimension (default: 8).
-        
-    Returns:
-        np.ndarray: Array of shape (num_patches, patch_size, patch_size).
-    """
+def decode_image_patches(amplitudes_batch: np.ndarray, norms_batch: np.ndarray, patch_size: int = 8) -> np.ndarray:
+    """ Batch decodes quantum amplitude vectors back into an array of 2D patches. """
     num_patches = len(amplitudes_batch)
     patches = np.zeros((num_patches, patch_size, patch_size), dtype=np.float64)
     

@@ -1,3 +1,5 @@
+"""Use AI assisting on choosing color theme, layout arrangment"""
+"""AI Generated the css design"""
 """Streamlit workspace for comparing FFT and simulated QFT image denoising."""
 
 from dataclasses import astuple, dataclass
@@ -38,10 +40,7 @@ class Settings:
     seed: int
     filter_type: str
     cutoff: float
-    adaptive: bool
-    overlap: bool
     despeckle: bool
-    noise_std: float | None
 
 
 def read_settings(use_sample: bool) -> Settings:
@@ -67,25 +66,17 @@ def read_settings(use_sample: bool) -> Settings:
             "Frequency cutoff", 0.5, 6.0, 2.5, 0.1,
             help="Lower values remove more fine detail. The scale is in 8 × 8 patch frequency bins.",
         )
-        adaptive = st.checkbox("Adapt cutoff to each patch", help="Smooth flat areas more than detailed areas.")
-        overlap = st.checkbox("Blend overlapping patches", help="Uses a 4-pixel stride and takes longer to run.")
         despeckle = st.checkbox(
             "Remove isolated specks first", value=noise == "Salt and pepper", key=f"despeckle_{noise}",
             help="Replace isolated bright and dark pixels before running FFT and QFT.",
         )
-        noise_std = None
-        if adaptive:
-            noise_std = noise_level if noise == "Gaussian" else st.slider(
-                "Estimated Gaussian noise", 1, 80, 25, help="Standard deviation on a 0–255 scale.",
-            ) / 255
         seed = 42
         if noise != "None":
             seed = st.number_input("Noise seed", min_value=0, max_value=2**32 - 1, value=seed)
 
     return Settings(
         size=size, noise=noise, noise_level=noise_level, seed=seed, filter_type=filter_type,
-        cutoff=cutoff, adaptive=adaptive, overlap=overlap, despeckle=despeckle,
-        noise_std=noise_std,
+        cutoff=cutoff, despeckle=despeckle,
     )
 
 
@@ -99,14 +90,10 @@ def add_noise(image, settings):
 
 def denoise(noisy, settings):
     frequency_input, replaced = remove_isolated_specks(noisy) if settings.despeckle else (noisy, 0)
-    stride = 4 if settings.overlap else 8
     filter_args = (frequency_input, settings.filter_type, settings.cutoff)
-    noise_std = settings.noise_std if settings.adaptive else None
     methods = [
-        ("Classical FFT", "fft", lambda: denoise_patch_fft(*filter_args, stride=stride, noise_std=noise_std)),
-        ("Simulated QFT", "qft", lambda: denoise_image_qft(
-            *filter_args, stride=stride, noise_std=noise_std,
-        )),
+        ("Classical FFT", "fft", lambda: denoise_patch_fft(*filter_args)),
+        ("Simulated QFT", "qft", lambda: denoise_image_qft(*filter_args)),
     ]
     results = []
     for label, key, method in methods:
@@ -218,9 +205,7 @@ def show_results(clean, noisy, settings, results, replaced):
         selected = st.selectbox("Compare images", list(comparisons), index=1)
         show_difference(*comparisons[selected])
 
-    patch_layout = "overlapping 8 × 8 patches" if settings.overlap else "8 × 8 tiles"
-    mask = "adaptive masks" if settings.adaptive else "frequency masks"
-    st.caption(f"FFT and simulated QFT apply the same {mask} to {patch_layout}.")
+    st.caption("FFT and simulated QFT apply the same frequency mask to each 8 × 8 tile.")
 
 
 def main():

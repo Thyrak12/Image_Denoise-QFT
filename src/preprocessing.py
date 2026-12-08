@@ -1,9 +1,6 @@
 """
-Module: preprocessing.py
-Milestone 1 — Image Preprocessing Pipeline
-Team 03 - Quantum Image Denoising Using QFT
+Image Preprocessing Pipeline
 
-This module provides functions to:
 1. Load images from file.
 2. Convert images to single-channel grayscale.
 3. Resize images to target dimensions (e.g. 64x64).
@@ -20,19 +17,7 @@ import matplotlib.pyplot as plt
 
 
 def load_image(filepath: str) -> np.ndarray:
-    """
-    Load an image from the given file path.
-    
-    Args:
-        filepath: Path to the image file.
-        
-    Returns:
-        np.ndarray: Loaded image as a NumPy array.
-        
-    Raises:
-        FileNotFoundError: If the file does not exist.
-        ValueError: If the file cannot be decoded as an image.
-    """
+    """ Load an image from the given file path. """
     if not os.path.exists(filepath):
         raise FileNotFoundError(f"Image file not found: {filepath}")
     
@@ -49,15 +34,7 @@ def load_image(filepath: str) -> np.ndarray:
 
 
 def to_grayscale(image: np.ndarray) -> np.ndarray:
-    """
-    Convert an image to a single-channel 2D grayscale image.
-    
-    Args:
-        image: Input image (2D grayscale or 3D RGB/RGBA).
-        
-    Returns:
-        np.ndarray: 2D array of grayscale pixel intensities.
-    """
+    """ Convert an image to a single-channel 2D grayscale image. """
     if len(image.shape) == 2:
         return image.copy()
     
@@ -70,22 +47,9 @@ def to_grayscale(image: np.ndarray) -> np.ndarray:
     raise ValueError(f"Unsupported image shape for grayscale conversion: {image.shape}")
 
 
-def resize_image(image: np.ndarray, target_size: Tuple[int, int] = (64, 64),
-                 interpolation: int = cv2.INTER_AREA) -> np.ndarray:
-    """
-    Resize an image to target dimensions (width, height).
-    
-    Default target is 64x64, which is the foundational scale for our quantum
-    patch processing pipeline (64 patches of 8x8 pixels each).
-    
-    Args:
-        image: Input 2D grayscale or 3D color image.
-        target_size: Tuple of (height, width) or (width, height). Standard: (64, 64).
-        interpolation: OpenCV interpolation method (cv2.INTER_AREA recommended for downsampling).
-        
-    Returns:
-        np.ndarray: Resized image with shape (target_size[0], target_size[1]).
-    """
+def resize_image(image: np.ndarray, target_size: Tuple[int, int] = (64, 64), interpolation: int = cv2.INTER_AREA) -> np.ndarray:
+    """Resize an image to target dimensions (width, height).
+        Default target is 64x64, which is the foundational scale for our quantumpatch processing pipeline (64 patches of 8x8 pixels each)."""
     height, width = target_size
     # cv2.resize takes (width, height)
     resized = cv2.resize(image, (width, height), interpolation=interpolation)
@@ -93,15 +57,7 @@ def resize_image(image: np.ndarray, target_size: Tuple[int, int] = (64, 64),
 
 
 def normalize_to_float(image: np.ndarray) -> np.ndarray:
-    """
-    Normalize pixel values from integer range [0, 255] to float range [0.0, 1.0].
-    
-    Args:
-        image: Input image (typically uint8).
-        
-    Returns:
-        np.ndarray: Float64 array in [0.0, 1.0].
-    """
+    """ Normalize pixel values from integer range [0, 255] to float range [0.0, 1.0]. """
     image_float = image.astype(np.float64)
     # If image is already within [0.0, 1.0], avoid double-dividing
     if image_float.max() > 1.0:
@@ -110,16 +66,8 @@ def normalize_to_float(image: np.ndarray) -> np.ndarray:
 
 
 def denormalize_to_uint8(image: np.ndarray) -> np.ndarray:
-    """
-    Denormalize pixel values from float [0.0, 1.0] back to uint8 [0, 255].
-    Clips values strictly to [0, 255] before casting.
-    
-    Args:
-        image: Input float image in [0.0, 1.0] or arbitrary float range.
-        
-    Returns:
-        np.ndarray: uint8 image in [0, 255].
-    """
+    """ Denormalize pixel values from float [0.0, 1.0] back to uint8 [0, 255].
+        Clips values strictly to [0, 255] before casting. """
     if image.dtype == np.uint8:
         return image.copy()
         
@@ -133,25 +81,10 @@ def denormalize_to_uint8(image: np.ndarray) -> np.ndarray:
     return np.round(clipped).astype(np.uint8)
 
 
-def add_gaussian_noise(image: np.ndarray,
-                       mean: float = 0.0,
-                       std: float = 25.0,
-                       seed: Optional[int] = None) -> np.ndarray:
-    """
-    Add Additive White Gaussian Noise (AWGN) to an image.
-    
-    Handles both uint8 [0, 255] and float [0.0, 1.0] inputs.
-    Values are clipped to prevent overflow/underflow.
-    
-    Args:
-        image: Clean input image (uint8 [0, 255] or float [0.0, 1.0]).
-        mean: Mean of the Gaussian noise distribution.
-        std: Standard deviation of noise (intensity).
-             If input is float in [0, 1], std is automatically scaled if given > 1.0.
-        seed: Optional random seed for reproducible experiments.
-        
-    Returns:
-        np.ndarray: Noisy image matching the input dtype and range.
+def add_gaussian_noise(image: np.ndarray, mean: float = 0.0, std: float = 25.0, seed: Optional[int] = None) -> np.ndarray:
+    """ Add Additive White Gaussian Noise (AWGN) to an image.
+        Handles both uint8 [0, 255] and float [0.0, 1.0] inputs.
+        Values are clipped to prevent overflow/underflow.
     """
     rng = np.random.default_rng(seed)
     is_float = np.issubdtype(image.dtype, np.floating)
@@ -169,22 +102,8 @@ def add_gaussian_noise(image: np.ndarray,
         return np.clip(noisy, 0.0, 255.0).astype(np.uint8)
 
 
-def add_salt_and_pepper_noise(image: np.ndarray,
-                              amount: float = 0.05,
-                              salt_vs_pepper: float = 0.5,
-                              seed: Optional[int] = None) -> np.ndarray:
-    """
-    Add Salt-and-Pepper (impulse) noise to an image.
-    
-    Args:
-        image: Clean input image.
-        amount: Overall proportion of pixels affected (e.g. 0.05 = 5%).
-        salt_vs_pepper: Ratio of salt (white) vs pepper (black) noise (0.5 = equal).
-        seed: Optional random seed for reproducible experiments.
-        
-    Returns:
-        np.ndarray: Noisy image matching input dtype.
-    """
+def add_salt_and_pepper_noise(image: np.ndarray,  amount: float = 0.05, salt_vs_pepper: float = 0.5, seed: Optional[int] = None) -> np.ndarray:
+    """ Add Salt-and-Pepper (impulse) noise to an image. """
     rng = np.random.default_rng(seed)
     noisy = image.copy()
     is_float = np.issubdtype(image.dtype, np.floating)
@@ -210,13 +129,7 @@ def add_salt_and_pepper_noise(image: np.ndarray,
 
 
 def save_image(image: np.ndarray, filepath: str) -> None:
-    """
-    Save an image to disk. Automatically ensures parent directories exist.
-    
-    Args:
-        image: NumPy array image.
-        filepath: Destination file path.
-    """
+    """ Save an image to disk. Automatically ensures parent directories exist. """
     os.makedirs(os.path.dirname(os.path.abspath(filepath)), exist_ok=True)
     
     # If float, convert to uint8 before saving with cv2
@@ -236,19 +149,8 @@ def denoise_median_3x3(image: np.ndarray) -> np.ndarray:
     """Apply a 3×3 median filter to a grayscale image in [0, 1]."""
     return cv2.medianBlur(np.asarray(image, dtype=np.float32), 3)
 
-
-def denoise_local_wiener(image: np.ndarray, noise_std: float) -> np.ndarray:
-    """Shrink pixel deviations from a 5×5 local mean using Gaussian noise variance."""
-    image = np.asarray(image, dtype=np.float64)
-    if not np.isfinite(noise_std) or not 0 < noise_std <= 1:
-        raise ValueError("Noise standard deviation must be in (0, 1].")
-    local_mean = cv2.blur(image, (5, 5))
-    local_variance = np.maximum(cv2.blur(image**2, (5, 5)) - local_mean**2, 0)
-    noise_variance = noise_std**2
-    gain = np.maximum(local_variance - noise_variance, 0) / np.maximum(local_variance, noise_variance)
-    return np.clip(local_mean + gain * (image - local_mean), 0, 1)
-
-
+# AI-generated experimental preprocessing for salt-and-pepper noise.
+# Use the 3×3 median to replace suspected impulses before FFT/QFT filtering.
 def remove_isolated_specks(image: np.ndarray) -> tuple[np.ndarray, int]:
     """Replace isolated near-black or near-white outliers in a [0, 1] image."""
     local_median = denoise_median_3x3(image)
@@ -267,28 +169,13 @@ def remove_isolated_specks(image: np.ndarray) -> tuple[np.ndarray, int]:
     return cleaned, int(np.count_nonzero(replace))
 
 
-def prepare_image_pipeline(filepath: str,
-                           target_size: Tuple[int, int] = (64, 64),
-                           noise_type: str = "gaussian",
-                           noise_level: float = 25.0,
-                           seed: Optional[int] = 42) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Convenience function executing the complete Milestone 1 preprocessing pipeline:
-    1. Load image
-    2. Convert to Grayscale
-    3. Resize to target_size (default: 64x64)
-    4. Normalize to float [0.0, 1.0]
-    5. Generate noisy counterpart
-    
-    Args:
-        filepath: Path to source image.
-        target_size: Size for quantum pipeline (default: (64, 64)).
-        noise_type: 'gaussian' or 'salt_and_pepper'.
-        noise_level: std dev for gaussian (e.g. 25.0), or amount for salt & pepper (e.g. 0.05).
-        seed: Random seed for noise reproducibility.
-        
-    Returns:
-        Tuple[np.ndarray, np.ndarray]: (clean_image_float, noisy_image_float)
+def prepare_image_pipeline(filepath: str, target_size: Tuple[int, int] = (64, 64), noise_type: str = "gaussian", noise_level: float = 25.0, seed: Optional[int] = 42) -> Tuple[np.ndarray, np.ndarray]:
+    """ Convenience function executing the complete Milestone 1 preprocessing pipeline:
+        1. Load image
+        2. Convert to Grayscale
+        3. Resize to target_size (default: 64x64)
+        4. Normalize to float [0.0, 1.0]
+        5. Generate noisy counterpart
     """
     raw = load_image(filepath)
     gray = to_grayscale(raw)
@@ -305,22 +192,8 @@ def prepare_image_pipeline(filepath: str,
     return clean_float, noisy_float
 
 
-def visualize_comparison(original: np.ndarray,
-                         noisy: np.ndarray,
-                         title_orig: str = "Original Image",
-                         title_noisy: str = "Noisy Image",
-                         save_path: Optional[str] = None) -> None:
-    """
-    Display a side-by-side comparison of original and noisy images,
-    along with their intensity histograms.
-    
-    Args:
-        original: Original clean image.
-        noisy: Noisy image.
-        title_orig: Title for original plot.
-        title_noisy: Title for noisy plot.
-        save_path: Optional path to save the resulting figure.
-    """
+def visualize_comparison(original: np.ndarray, noisy: np.ndarray, title_orig: str = "Original Image", title_noisy: str = "Noisy Image", save_path: Optional[str] = None) -> None:
+    """ Display a side-by-side comparison of original and noisy images, along with their intensity histograms. """
     fig, axes = plt.subplots(2, 2, figsize=(10, 8))
     
     # Original Image
