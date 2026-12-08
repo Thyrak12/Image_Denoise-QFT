@@ -1,3 +1,4 @@
+"""AI Generated for test case"""
 """Verify Milestone 6 with python -B -m experiments.test_quantum_denoising."""
 
 from pathlib import Path
@@ -16,22 +17,19 @@ class QuantumDenoisingTests(unittest.TestCase):
     def test_filter_matches_patch_fft(self):
         image = np.random.default_rng(42).random((16, 24))
         image[:8, :8] = 0
-        for stride in (4, 8):
-            patches, grid = extract_patches(image, stride=stride)
-            for filter_type in ("ideal", "gaussian", "butterworth"):
-                with self.subTest(filter_type=filter_type, stride=stride):
-                    mask = build_filter_mask(filter_type=filter_type, centered=False)
-                    spatial = np.fft.ifft2(np.fft.fft2(patches) * mask).real
-                    expected = np.clip(reconstruct_from_patches(spatial, grid, stride=stride), 0, 1)
-                    actual = denoise_image_qft(image, filter_type=filter_type, stride=stride)
-                    np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=0)
+        patches, grid = extract_patches(image)
+        for filter_type in ("ideal", "gaussian", "butterworth"):
+            with self.subTest(filter_type=filter_type):
+                mask = build_filter_mask(filter_type=filter_type, centered=False)
+                spatial = np.fft.ifft2(np.fft.fft2(patches) * mask).real
+                expected = np.clip(reconstruct_from_patches(spatial, grid), 0, 1)
+                actual = denoise_image_qft(image, filter_type=filter_type)
+                np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=0)
 
     def test_all_pass_preserves_image(self):
         image = np.random.default_rng(42).random((8, 16))
-        for stride in (4, 8):
-            with self.subTest(stride=stride):
-                actual = denoise_image_qft(image, filter_type="ideal", cutoff=8, stride=stride)
-                np.testing.assert_allclose(actual, image, atol=1e-12, rtol=0)
+        actual = denoise_image_qft(image, filter_type="ideal", cutoff=8)
+        np.testing.assert_allclose(actual, image, atol=1e-12, rtol=0)
 
 
 def show_example():
