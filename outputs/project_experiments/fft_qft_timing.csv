@@ -1,0 +1,37 @@
+image,size,noise,level,seed,method,filter,cutoff_bins,frequency_grid,seconds
+geometric_test,64,gaussian,25,42,Patch FFT,gaussian,2.5,8x8,0.0008515999652445316
+geometric_test,64,gaussian,25,42,QFT,gaussian,2.5,8x8,0.15748009993694723
+geometric_test,64,salt_and_pepper,0.08,42,Patch FFT,gaussian,2.5,8x8,0.0009555000578984618
+geometric_test,64,salt_and_pepper,0.08,42,QFT,gaussian,2.5,8x8,0.18338639999274164
+geometric_test,128,gaussian,25,42,Patch FFT,gaussian,2.5,8x8,0.003317900002002716
+geometric_test,128,gaussian,25,42,QFT,gaussian,2.5,8x8,0.6272738999687135
+geometric_test,128,salt_and_pepper,0.08,42,Patch FFT,gaussian,2.5,8x8,0.0031863999320194125
+geometric_test,128,salt_and_pepper,0.08,42,QFT,gaussian,2.5,8x8,0.6643157000653446
+geometric_test,256,gaussian,25,42,Patch FFT,gaussian,2.5,8x8,0.010634600068442523
+geometric_test,256,gaussian,25,42,QFT,gaussian,2.5,8x8,2.594780399929732
+geometric_test,256,salt_and_pepper,0.08,42,Patch FFT,gaussian,2.5,8x8,0.012043700087815523
+geometric_test,256,salt_and_pepper,0.08,42,QFT,gaussian,2.5,8x8,2.04683870007284
+checkerboard_test,64,gaussian,25,42,Patch FFT,gaussian,2.5,8x8,0.002053300035186112
+checkerboard_test,64,gaussian,25,42,QFT,gaussian,2.5,8x8,0.10014659992884845
+checkerboard_test,64,salt_and_pepper,0.08,42,Patch FFT,gaussian,2.5,8x8,0.0007169999880716205
+checkerboard_test,64,salt_and_pepper,0.08,42,QFT,gaussian,2.5,8x8,0.07047020003665239
+checkerboard_test,128,gaussian,25,42,Patch FFT,gaussian,2.5,8x8,0.0014421000378206372
+checkerboard_test,128,gaussian,25,42,QFT,gaussian,2.5,8x8,0.27262089995201677
+checkerboard_test,128,salt_and_pepper,0.08,42,Patch FFT,gaussian,2.5,8x8,0.001977899926714599
+checkerboard_test,128,salt_and_pepper,0.08,42,QFT,gaussian,2.5,8x8,0.5399370000232011
+checkerboard_test,256,gaussian,25,42,Patch FFT,gaussian,2.5,8x8,0.011284299893304706
+checkerboard_test,256,gaussian,25,42,QFT,gaussian,2.5,8x8,1.1938675999408588
+checkerboard_test,256,salt_and_pepper,0.08,42,Patch FFT,gaussian,2.5,8x8,0.006545100011862814
+checkerboard_test,256,salt_and_pepper,0.08,42,QFT,gaussian,2.5,8x8,0.8624020999995992
+gradient_test,64,gaussian,25,42,Patch FFT,gaussian,2.5,8x8,0.0003877000417560339
+gradient_test,64,gaussian,25,42,QFT,gaussian,2.5,8x8,0.054324999917298555
+gradient_test,64,salt_and_pepper,0.08,42,Patch FFT,gaussian,2.5,8x8,0.00041470001451671124
+gradient_test,64,salt_and_pepper,0.08,42,QFT,gaussian,2.5,8x8,0.05601749999914318
+gradient_test,128,gaussian,25,42,Patch FFT,gaussian,2.5,8x8,0.0011124999728053808
+gradient_test,128,gaussian,25,42,QFT,gaussian,2.5,8x8,0.22287479997612536
+gradient_test,128,salt_and_pepper,0.08,42,Patch FFT,gaussian,2.5,8x8,0.001181500032544136
+gradient_test,128,salt_and_pepper,0.08,42,QFT,gaussian,2.5,8x8,0.2755895999725908
+gradient_test,256,gaussian,25,42,Patch FFT,gaussian,2.5,8x8,0.004949699970893562
+gradient_test,256,gaussian,25,42,QFT,gaussian,2.5,8x8,0.9207815999398008
+gradient_test,256,salt_and_pepper,0.08,42,Patch FFT,gaussian,2.5,8x8,0.004909200011752546
+gradient_test,256,salt_and_pepper,0.08,42,QFT,gaussian,2.5,8x8,0.9163123000180349
