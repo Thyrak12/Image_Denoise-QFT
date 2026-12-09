@@ -1,6 +1,6 @@
-"""Use AI assisting on choosing color theme, layout arrangment"""
-"""AI Generated the css design"""
-"""Streamlit workspace for comparing FFT and simulated QFT image denoising."""
+# Use AI assisting on choosing color theme, layout arrangment
+# AI Generated the css design
+# Streamlit workspace for comparing FFT and simulated QFT image denoising.
 
 from dataclasses import astuple, dataclass
 from html import escape
